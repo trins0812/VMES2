@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VMES 2.0 - Vehicles</title>
+    {% load static %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <div class="col-md-3 col-lg-2 sidebar">
+                <div class="d-flex align-items-center mb-4">
+                    <i class="bi bi-speedometer2 text-white me-2" style="font-size: 1.5rem;"></i>
+                    <h4 class="text-white mb-0">VMES 2.0</h4>
+                </div>
+                
+                <nav class="nav flex-column">
+                    <a class="nav-link {% if current_page == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                        <i class="bi bi-house-door me-2"></i>Dashboard
+                    </a>
+                    <a class="nav-link {% if current_page == 'users' %}active{% endif %}" href="{% url 'users' %}">
+                        <i class="bi bi-people me-2"></i>Current Users
+                    </a>
+                    <a class="nav-link {% if current_page == 'vehicles' %}active{% endif %}" href="{% url 'vehicles' %}">
+                        <i class="bi bi-car-front me-2"></i>Vehicles
+                    </a>
+                    <a class="nav-link {% if current_page == 'logs' %}active{% endif %}" href="{% url 'logs' %}">
+                        <i class="bi bi-journal-text me-2"></i>Vehicle Logs
+                    </a>
+                    <a class="nav-link" href="{% url 'logout' %}">
+                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                    </a>
+                </nav>
+            </div>
+
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">Vehicle Information</h2>
+                        <p class="text-muted mb-0">Manage registered vehicles and RFID tags</p>
+                    </div>
+                    <button class="btn btn-outline-secondary d-md-none" id="sidebarToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon success">
+                                <i class="bi bi-car-front"></i>
+                            </div>
+                            <h3 class="fw-bold mb-1">{{ total_vehicles }}</h3>
+                            <p class="text-muted mb-0">Total Vehicles</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon primary">
+                                <i class="bi bi-car-front-fill"></i>
+                            </div>
+                            <h3 class="fw-bold mb-1">32</h3>
+                            <p class="text-muted mb-0">Cars</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon warning">
+                                <i class="bi bi-bicycle"></i>
+                            </div>
+                            <h3 class="fw-bold mb-1">8</h3>
+                            <p class="text-muted mb-0">Motorcycles</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stat-card">
+                            <div class="stat-icon info">
+                                <i class="bi bi-truck"></i>
+                            </div>
+                            <h3 class="fw-bold mb-1">5</h3>
+                            <p class="text-muted mb-0">Trucks</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-container">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-semibold mb-0">Registered Vehicles</h5>
+                        <div class="d-flex gap-2">
+                            <input type="text" class="form-control" placeholder="Search vehicles..." style="width: 200px;">
+                            <button class="btn btn-primary">
+                                <i class="bi bi-plus-circle me-1"></i>Add Vehicle
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Plate Number</th>
+                                    <th>Owner</th>
+                                    <th>Vehicle Type</th>
+                                    <th>Model</th>
+                                    <th>RFID Tag</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-car-front text-primary me-2"></i>
+                                            <strong>ABC-123</strong>
+                                        </div>
+                                    </td>
+                                    <td>John Doe</td>
+                                    <td><span class="badge bg-primary">Car</span></td>
+                                    <td>Toyota Camry</td>
+                                    <td><code>RF001234</code></td>
+                                    <td><span class="badge bg-success">Active</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-bicycle text-warning me-2"></i>
+                                            <strong>XYZ-789</strong>
+                                        </div>
+                                    </td>
+                                    <td>Jane Smith</td>
+                                    <td><span class="badge bg-warning">Motorcycle</span></td>
+                                    <td>Honda CBR</td>
+                                    <td><code>RF005678</code></td>
+                                    <td><span class="badge bg-success">Active</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-truck text-info me-2"></i>
+                                            <strong>DEF-456</strong>
+                                        </div>
+                                    </td>
+                                    <td>Mike Brown</td>
+                                    <td><span class="badge bg-info">Truck</span></td>
+                                    <td>Ford F-150</td>
+                                    <td><code>RF009012</code></td>
+                                    <td><span class="badge bg-success">Active</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="bi bi-car-front text-primary me-2"></i>
+                                            <strong>GHI-321</strong>
+                                        </div>
+                                    </td>
+                                    <td>Sarah Wilson</td>
+                                    <td><span class="badge bg-primary">Car</span></td>
+                                    <td>Nissan Altima</td>
+                                    <td><code>RF003456</code></td>
+                                    <td><span class="badge bg-warning">Pending</span></td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary me-1">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('sidebarToggle')?.addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('show');
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VMES 2.0 - Dashboard</title>
+    {% load static %}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.0/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/enhanced-dashboard.css' %}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container-fluid p-0">
+        <div class="row g-0">
+            <div class="col-md-3 col-lg-2 sidebar">
+                <div class="d-flex align-items-center mb-4">
+                    <i class="bi bi-speedometer2 text-white me-2" style="font-size: 1.5rem;"></i>
+                    <h4 class="text-white mb-0">VMES 2.0</h4>
+                </div>
+                
+                <nav class="nav flex-column">
+                    <a class="nav-link {% if current_page == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+                        <i class="bi bi-house-door me-2"></i>Dashboard
+                    </a>
+                    <a class="nav-link {% if current_page == 'users' %}active{% endif %}" href="{% url 'users' %}">
+                        <i class="bi bi-people me-2"></i>Current Users
+                    </a>
+                    <a class="nav-link {% if current_page == 'vehicles' %}active{% endif %}" href="{% url 'vehicles' %}">
+                        <i class="bi bi-car-front me-2"></i>Vehicles
+                    </a>
+                    <a class="nav-link {% if current_page == 'logs' %}active{% endif %}" href="{% url 'logs' %}">
+                        <i class="bi bi-journal-text me-2"></i>Vehicle Logs
+                    </a>
+                    <a class="nav-link" href="{% url 'logout' %}">
+                        <i class="bi bi-box-arrow-right me-2"></i>Logout
+                    </a>
+                </nav>
+            </div>
+
+            <div class="col-md-9 col-lg-10 main-content">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">Dashboard</h2>
+                        <p class="text-muted mb-0">Welcome to VMES 2.0</p>
+                    </div>
+                    <button class="btn btn-outline-secondary d-md-none" id="sidebarToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-xl-3 col-md-6 mb-3">
+                        <div class="stat-card enhanced-card" data-card="users">
+                            <div class="stat-icon primary">
+                                <i class="bi bi-people"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 class="fw-bold mb-1 counter" data-target="{{ total_users }}">0</h3>
+                                <p class="text-muted mb-0">Total Users</p>
+                                <small class="text-success trend-indicator">
+                                    <i class="bi bi-arrow-up"></i> +12% this month
+                                </small>
+                            </div>
+                            <div class="stat-overlay">
+                                <i class="bi bi-people"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6 mb-3">
+                        <div class="stat-card enhanced-card" data-card="vehicles">
+                            <div class="stat-icon success">
+                                <i class="bi bi-car-front"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 class="fw-bold mb-1 counter" data-target="{{ total_vehicles }}">0</h3>
+                                <p class="text-muted mb-0">Registered Vehicles</p>
+                                <small class="text-success trend-indicator">
+                                    <i class="bi bi-arrow-up"></i> +8% this month
+                                </small>
+                            </div>
+                            <div class="stat-overlay">
+                                <i class="bi bi-car-front"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6 mb-3">
+                        <div class="stat-card enhanced-card" data-card="visitors">
+                            <div class="stat-icon warning">
+                                <i class="bi bi-person-plus"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 class="fw-bold mb-1 counter" data-target="{{ today_visitors }}">0</h3>
+                                <p class="text-muted mb-0">Today's Visitors</p>
+                                <small class="text-info trend-indicator">
+                                    <i class="bi bi-clock"></i> Real-time
+                                </small>
+                            </div>
+                            <div class="stat-overlay">
+                                <i class="bi bi-person-plus"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6 mb-3">
+                        <div class="stat-card enhanced-card" data-card="logs">
+                            <div class="stat-icon info">
+                                <i class="bi bi-journal-text"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 class="fw-bold mb-1 counter" data-target="{{ today_logs }}">0</h3>
+                                <p class="text-muted mb-0">Activity Logs</p>
+                                <small class="text-warning trend-indicator">
+                                    <i class="bi bi-activity"></i> Live monitoring
+                                </small>
+                            </div>
+                            <div class="stat-overlay">
+                                <i class="bi bi-journal-text"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-8 col-md-12 mb-4">
+                        <div class="chart-container enhanced-chart">
+                            <div class="chart-header d-flex justify-content-between align-items-center mb-3">
+                                <div>
+                                    <h5 class="fw-semibold mb-1">Vehicle Activity Trends</h5>
+                                    <small class="text-muted">Real-time entry and exit monitoring</small>
+                                </div>
+                                <div class="chart-controls">
+                                    <button class="btn btn-sm btn-outline-primary active" data-period="week">Week</button>
+                                    <button class="btn btn-sm btn-outline-primary" data-period="month">Month</button>
+                                    <button class="btn btn-sm btn-outline-primary" data-period="year">Year</button>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="activityChart" height="80"></canvas>
+                            </div>
+                            <div class="chart-legend mt-3">
+                                <div class="row text-center">
+                                    <div class="col-4">
+                                        <div class="legend-item">
+                                            <span class="legend-color bg-primary"></span>
+                                            <small class="text-muted">Entries</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="legend-item">
+                                            <span class="legend-color bg-success"></span>
+                                            <small class="text-muted">Exits</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="legend-item">
+                                            <span class="legend-color bg-warning"></span>
+                                            <small class="text-muted">Peak Hours</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-12 mb-4">
+                        <div class="chart-container enhanced-chart">
+                            <div class="chart-header mb-3">
+                                <h5 class="fw-semibold mb-1">Vehicle Distribution</h5>
+                                <small class="text-muted">By type and status</small>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="vehicleChart"></canvas>
+                            </div>
+                            <div class="chart-stats mt-3">
+                                <div class="row">
+                                    <div class="col-6">
+                                        <div class="stat-mini">
+                                            <div class="stat-mini-icon bg-primary">
+                                                <i class="bi bi-car-front"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">Cars</h6>
+                                                <small class="text-muted">65%</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="stat-mini">
+                                            <div class="stat-mini-icon bg-success">
+                                                <i class="bi bi-bicycle"></i>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">Motorcycles</h6>
+                                                <small class="text-muted">35%</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6 col-md-12 mb-4">
+                        <div class="chart-container enhanced-chart">
+                            <div class="chart-header mb-3">
+                                <h5 class="fw-semibold mb-1">Recent Activity Feed</h5>
+                                <small class="text-muted">Live system updates</small>
+                            </div>
+                            <div class="activity-feed">
+                                <div class="activity-item">
+                                    <div class="activity-icon bg-success">
+                                        <i class="bi bi-car-front"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p class="mb-1"><strong>Vehicle ABC-123</strong> entered the premises</p>
+                                        <small class="text-muted">2 minutes ago</small>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon bg-info">
+                                        <i class="bi bi-person-plus"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p class="mb-1"><strong>New visitor</strong> John Doe registered</p>
+                                        <small class="text-muted">5 minutes ago</small>
+                                    </div>
+                                </div>
+                                <div class="activity-item">
+                                    <div class="activity-icon bg-warning">
+                                        <i class="bi bi-exclamation-triangle"></i>
+                                    </div>
+                                    <div class="activity-content">
+                                        <p class="mb-1"><strong>Registration</strong> XYZ-789 expires in 3 days</p>
+                                        <small class="text-muted">10 minutes ago</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6 col-md-12 mb-4">
+                        <div class="chart-container enhanced-chart">
+                            <div class="chart-header mb-3">
+                                <h5 class="fw-semibold mb-1">Quick Actions</h5>
+                                <small class="text-muted">Frequently used functions</small>
+                            </div>
+                            <div class="quick-actions">
+                                <div class="row">
+                                    <div class="col-6 mb-3">
+                                        <button class="btn btn-outline-primary w-100 quick-action-btn">
+                                            <i class="bi bi-plus-circle mb-2"></i>
+                                            <span>Add Vehicle</span>
+                                        </button>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <button class="btn btn-outline-success w-100 quick-action-btn">
+                                            <i class="bi bi-person-plus mb-2"></i>
+                                            <span>New Visitor</span>
+                                        </button>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <button class="btn btn-outline-info w-100 quick-action-btn">
+                                            <i class="bi bi-file-earmark-text mb-2"></i>
+                                            <span>Generate Report</span>
+                                        </button>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <button class="btn btn-outline-warning w-100 quick-action-btn">
+                                            <i class="bi bi-search mb-2"></i>
+                                            <span>Search Logs</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let activityChart, vehicleChart;
+
+        function initActivityChart() {
+            const activityCtx = document.getElementById('activityChart').getContext('2d');
+            
+            const gradient = activityCtx.createLinearGradient(0, 0, 0, 400);
+            gradient.addColorStop(0, 'rgba(102, 126, 234, 0.4)');
+            gradient.addColorStop(1, 'rgba(102, 126, 234, 0.0)');
+
+            activityChart = new Chart(activityCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Vehicle Entries',
+                        data: [12, 19, 8, 15, 10, 13, 7],
+                        borderColor: '#667eea',
+                        backgroundColor: gradient,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#667eea',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Vehicle Exits',
+                        data: [10, 16, 7, 14, 9, 11, 6],
+                        borderColor: '#28a745',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        borderWidth: 3,
+                        pointBackgroundColor: '#28a745',
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 2000,
+                        easing: 'easeInOutQuart'
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#667eea',
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            displayColors: true
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#6c757d' }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: 'rgba(0, 0, 0, 0.05)' },
+                            ticks: { color: '#6c757d' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function initVehicleChart() {
+            const vehicleCtx = document.getElementById('vehicleChart').getContext('2d');
+            
+            vehicleChart = new Chart(vehicleCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Cars', 'Motorcycles', 'Trucks', 'Others'],
+                    datasets: [{
+                        data: [45, 30, 15, 10],
+                        backgroundColor: [
+                            '#667eea',
+                            '#28a745', 
+                            '#ffc107',
+                            '#dc3545'
+                        ],
+                        borderWidth: 0,
+                        hoverBorderWidth: 3,
+                        hoverBorderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        animateRotate: true,
+                        duration: 2000
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#ffffff',
+                            bodyColor: '#ffffff',
+                            borderColor: '#667eea',
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function animateCounters() {
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = parseInt(counter.getAttribute('data-target'));
+                const increment = target / 100;
+                let current = 0;
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        counter.textContent = target;
+                        clearInterval(timer);
+                    } else {
+                        counter.textContent = Math.floor(current);
+                    }
+                }, 20);
+            });
+        }
+
+        function setupChartControls() {
+            const chartControls = document.querySelectorAll('.chart-controls button');
+            chartControls.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    chartControls.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const period = this.getAttribute('data-period');
+                    updateChartData(period);
+                });
+            });
+        }
+
+        function updateChartData(period) {
+            let newLabels, newData1, newData2;
+            
+            switch(period) {
+                case 'week':
+                    newLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                    newData1 = [12, 19, 8, 15, 10, 13, 7];
+                    newData2 = [10, 16, 7, 14, 9, 11, 6];
+                    break;
+                case 'month':
+                    newLabels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+                    newData1 = [84, 92, 78, 95];
+                    newData2 = [76, 88, 72, 89];
+                    break;
+                case 'year':
+                    newLabels = ['Q1', 'Q2', 'Q3', 'Q4'];
+                    newData1 = [320, 380, 290, 410];
+                    newData2 = [300, 360, 275, 395];
+                    break;
+            }
+            
+            activityChart.data.labels = newLabels;
+            activityChart.data.datasets[0].data = newData1;
+            activityChart.data.datasets[1].data = newData2;
+            activityChart.update('active');
+        }
+
+        function setupCardEffects() {
+            const enhancedCards = document.querySelectorAll('.enhanced-card');
+            enhancedCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.boxShadow = '0 10px 25px rgba(0,0,0,0.15)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+                });
+            });
+        }
+
+        function startRealTimeUpdates() {
+            setInterval(() => {
+                const timestamp = new Date().toLocaleTimeString();
+                console.log(`Data updated at ${timestamp}`);
+                
+            }, 30000);
+        }
+
+        function setupMobileNavigation() {
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function() {
+                    document.querySelector('.sidebar').classList.toggle('show');
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initActivityChart();
+            initVehicleChart();
+            
+            setupChartControls();
+            setupCardEffects();
+            setupMobileNavigation();
+            
+            setTimeout(animateCounters, 500);
+            
+            startRealTimeUpdates();
+            
+            console.log('VMES 2.0 Enhanced Dashboard Loaded Successfully! 🚀');
+        });
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# VMES II Setup Instructions
+
+## Quick Start
+
+1. Install Python 3.8+
+2. Open CMD in this folder
+3. Run these commands:
+
+```cmd
+pip install django
+python manage.py migrate
+python add_sample_data.py
+python manage.py runserver
